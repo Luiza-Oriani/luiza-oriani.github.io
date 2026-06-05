@@ -1,0 +1,272 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1rem 0; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.date-badge { font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); padding: 4px 12px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-value.danger { color: var(--color-text-danger); }
+.metric-value.success { color: var(--color-text-success); }
+.metric-value.warning { color: var(--color-text-warning); }
+.tabs { display: flex; gap: 4px; margin-bottom: 1.25rem; border-bottom: 0.5px solid var(--color-border-tertiary); padding-bottom: 0; }
+.tab { padding: 8px 16px; font-size: 14px; cursor: pointer; border: none; background: none; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); font-weight: 500; }
+.tab:hover:not(.active) { color: var(--color-text-primary); background: var(--color-background-secondary); border-radius: 4px 4px 0 0; }
+.section { display: none; }
+.section.active { display: block; }
+.add-bar { display: flex; gap: 8px; margin-bottom: 1rem; }
+.add-bar input, .add-bar select { flex: 1; height: 36px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 0 10px; font-size: 14px; background: var(--color-background-primary); color: var(--color-text-primary); }
+.add-bar select { flex: 0 0 120px; }
+.add-bar input[type="date"] { flex: 0 0 150px; }
+.add-bar button { height: 36px; padding: 0 16px; }
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+.task-item { display: flex; align-items: center; gap: 10px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+.task-item.done { opacity: 0.5; }
+.task-item.done .task-title { text-decoration: line-through; }
+.task-check { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--color-border-secondary); background: none; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--color-text-success); font-size: 11px; }
+.task-check.checked { background: var(--color-background-success); border-color: var(--color-border-success); }
+.task-title { flex: 1; font-size: 14px; color: var(--color-text-primary); }
+.task-meta { display: flex; align-items: center; gap: 6px; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+.badge.hoje { background: var(--color-background-danger); color: var(--color-text-danger); }
+.badge.futuro { background: var(--color-background-info); color: var(--color-text-info); }
+.badge.revisao { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge.prio-alta { background: var(--color-background-danger); color: var(--color-text-danger); }
+.badge.prio-media { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge.prio-baixa { background: var(--color-background-success); color: var(--color-text-success); }
+.task-date { font-size: 12px; color: var(--color-text-secondary); }
+.task-del { background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 16px; padding: 2px 4px; border-radius: 4px; }
+.task-del:hover { color: var(--color-text-danger); background: var(--color-background-danger); }
+.notif-list { display: flex; flex-direction: column; gap: 8px; }
+.notif-item { display: flex; gap: 12px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; align-items: flex-start; }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.notif-dot.urgente { background: #E24B4A; }
+.notif-dot.lembrete { background: #EF9F27; }
+.notif-dot.revisao { background: #1D9E75; }
+.notif-body { flex: 1; }
+.notif-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 2px; }
+.notif-sub { font-size: 12px; color: var(--color-text-secondary); }
+.notif-time { font-size: 11px; color: var(--color-text-secondary); }
+.hist-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--color-border-tertiary); align-items: center; }
+.hist-item:last-child { border-bottom: none; }
+.hist-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.hist-icon.done { background: var(--color-background-success); color: var(--color-text-success); }
+.hist-icon.revisado { background: var(--color-background-warning); color: var(--color-text-warning); }
+.hist-body { flex: 1; }
+.hist-title { font-size: 14px; color: var(--color-text-primary); }
+.hist-date { font-size: 12px; color: var(--color-text-secondary); }
+.empty { text-align: center; padding: 2rem; color: var(--color-text-secondary); font-size: 14px; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">Sistema de gestão de tarefas com lembretes, notificações e histórico</h2>
+  <div class="header">
+    <h1><i class="ti ti-layout-dashboard" aria-hidden="true" style="margin-right:8px; font-size:20px; vertical-align:-2px;"></i>Central de atuações</h1>
+    <span class="date-badge" id="today-date"></span>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-calendar-event" aria-hidden="true"></i> Hoje</div>
+      <div class="metric-value danger" id="cnt-hoje">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-clock" aria-hidden="true"></i> Próximos dias</div>
+      <div class="metric-value warning" id="cnt-futuro">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-refresh" aria-hidden="true"></i> Revisões</div>
+      <div class="metric-value" id="cnt-revisao">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-check" aria-hidden="true"></i> Concluídas</div>
+      <div class="metric-value success" id="cnt-done">0</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('tarefas')"><i class="ti ti-list-check" aria-hidden="true"></i> Tarefas</button>
+    <button class="tab" onclick="showTab('notifs')"><i class="ti ti-bell" aria-hidden="true"></i> Notificações</button>
+    <button class="tab" onclick="showTab('historico')"><i class="ti ti-history" aria-hidden="true"></i> Histórico</button>
+  </div>
+
+  <div class="section active" id="sec-tarefas">
+    <div class="add-bar">
+      <input type="text" id="new-task" placeholder="Nova tarefa...">
+      <select id="new-tipo">
+        <option value="hoje">Hoje</option>
+        <option value="futuro">Futuro</option>
+        <option value="revisao">Revisão</option>
+      </select>
+      <input type="date" id="new-date">
+      <select id="new-prio">
+        <option value="prio-alta">Alta</option>
+        <option value="prio-media">Média</option>
+        <option value="prio-baixa">Baixa</option>
+      </select>
+      <button onclick="addTask()"><i class="ti ti-plus" aria-hidden="true"></i> Adicionar</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </div>
+
+  <div class="section" id="sec-notifs">
+    <div class="notif-list" id="notif-list"></div>
+  </div>
+
+  <div class="section" id="sec-historico">
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<script>
+const today = new Date();
+const fmtDate = d => d.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+document.getElementById('today-date').textContent = fmtDate(today);
+
+const todayStr = today.toISOString().split('T')[0];
+document.getElementById('new-date').value = todayStr;
+
+let tasks = [
+  { id:1, title:'Revisar relatório mensal', tipo:'revisao', date: todayStr, prio:'prio-alta', done:false },
+  { id:2, title:'Ligar para cliente Souza', tipo:'hoje', date: todayStr, prio:'prio-alta', done:false },
+  { id:3, title:'Enviar proposta comercial', tipo:'futuro', date: nextDay(1), prio:'prio-media', done:false },
+  { id:4, title:'Reunião de alinhamento', tipo:'futuro', date: nextDay(3), prio:'prio-media', done:false },
+  { id:5, title:'Atualizar cadastro do sistema', tipo:'revisao', date: todayStr, prio:'prio-baixa', done:false },
+];
+
+let history = [
+  { title:'Fechar pedido #1042', tipo:'done', date:'Ontem, 16:30' },
+  { title:'Revisar contrato fornecedor', tipo:'revisado', date:'Ontem, 14:15' },
+  { title:'Ligação de prospecção', tipo:'done', date:'2 dias atrás, 10:00' },
+];
+
+let nextId = 6;
+
+function nextDay(n) {
+  const d = new Date(today);
+  d.setDate(d.getDate() + n);
+  return d.toISOString().split('T')[0];
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const tabs = ['tarefas','notifs','historico'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + (name === 'notifs' ? 'notifs' : name === 'historico' ? 'historico' : 'tarefas')).classList.add('active');
+  if (name === 'notifs') renderNotifs();
+  if (name === 'historico') renderHist();
+}
+
+function addTask() {
+  const title = document.getElementById('new-task').value.trim();
+  if (!title) return;
+  tasks.push({
+    id: nextId++,
+    title,
+    tipo: document.getElementById('new-tipo').value,
+    date: document.getElementById('new-date').value || todayStr,
+    prio: document.getElementById('new-prio').value,
+    done: false
+  });
+  document.getElementById('new-task').value = '';
+  renderTasks();
+}
+
+function toggleTask(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.done) {
+    history.unshift({ title: t.title, tipo:'done', date: 'Agora mesmo' });
+  }
+  renderTasks();
+}
+
+function delTask(id) {
+  tasks = tasks.filter(x => x.id !== id);
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById('task-list');
+  const sorted = [...tasks].sort((a,b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    const order = {hoje:0, revisao:1, futuro:2};
+    return (order[a.tipo]||0) - (order[b.tipo]||0);
+  });
+  list.innerHTML = sorted.length ? sorted.map(t => `
+    <div class="task-item ${t.done ? 'done' : ''}">
+      <div class="task-check ${t.done ? 'checked' : ''}" onclick="toggleTask(${t.id})" role="checkbox" aria-checked="${t.done}" tabindex="0">
+        ${t.done ? '<i class="ti ti-check" aria-hidden="true"></i>' : ''}
+      </div>
+      <span class="task-title">${t.title}</span>
+      <div class="task-meta">
+        <span class="badge ${t.tipo}">${t.tipo === 'hoje' ? 'Hoje' : t.tipo === 'futuro' ? 'Futuro' : 'Revisão'}</span>
+        <span class="badge ${t.prio}">${t.prio === 'prio-alta' ? 'Alta' : t.prio === 'prio-media' ? 'Média' : 'Baixa'}</span>
+        <span class="task-date"><i class="ti ti-calendar" aria-hidden="true" style="font-size:12px; vertical-align:-1px;"></i> ${formatDate(t.date)}</span>
+      </div>
+      <button class="task-del" onclick="delTask(${t.id})" aria-label="Remover tarefa"><i class="ti ti-trash" aria-hidden="true"></i></button>
+    </div>
+  `).join('') : '<div class="empty">Nenhuma tarefa. Adicione uma acima!</div>';
+  updateMetrics();
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  return `${d}/${m}`;
+}
+
+function updateMetrics() {
+  const active = tasks.filter(t => !t.done);
+  document.getElementById('cnt-hoje').textContent = active.filter(t => t.tipo === 'hoje').length;
+  document.getElementById('cnt-futuro').textContent = active.filter(t => t.tipo === 'futuro').length;
+  document.getElementById('cnt-revisao').textContent = active.filter(t => t.tipo === 'revisao').length;
+  document.getElementById('cnt-done').textContent = tasks.filter(t => t.done).length;
+}
+
+function renderNotifs() {
+  const active = tasks.filter(t => !t.done);
+  const hoje = active.filter(t => t.tipo === 'hoje');
+  const rev = active.filter(t => t.tipo === 'revisao');
+  const fut = active.filter(t => t.tipo === 'futuro');
+  const items = [];
+  if (hoje.length) items.push({ tipo:'urgente', title:`${hoje.length} tarefa${hoje.length>1?'s':''} para hoje`, sub: hoje.map(t=>t.title).join(', '), time:'Agora' });
+  if (rev.length) items.push({ tipo:'revisao', title:`${rev.length} item${rev.length>1?'ns':''} para revisar`, sub: rev.map(t=>t.title).join(', '), time:'Hoje' });
+  if (fut.length) items.push({ tipo:'lembrete', title:`${fut.length} tarefa${fut.length>1?'s':''} nos próximos dias`, sub: fut.map(t=>t.title).join(', '), time:'Próximos dias' });
+  if (!items.length) { document.getElementById('notif-list').innerHTML = '<div class="empty">Sem notificações pendentes. Tudo em dia!</div>'; return; }
+  document.getElementById('notif-list').innerHTML = items.map(n => `
+    <div class="notif-item">
+      <div class="notif-dot ${n.tipo}"></div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-sub">${n.sub}</div>
+      </div>
+      <div class="notif-time">${n.time}</div>
+    </div>
+  `).join('');
+}
+
+function renderHist() {
+  document.getElementById('hist-list').innerHTML = history.length ? history.map(h => `
+    <div class="hist-item">
+      <div class="hist-icon ${h.tipo}">
+        <i class="ti ti-${h.tipo === 'done' ? 'check' : 'refresh'}" aria-hidden="true"></i>
+      </div>
+      <div class="hist-body">
+        <div class="hist-title">${h.title}</div>
+      </div>
+      <div class="hist-date">${h.date}</div>
+    </div>
+  `).join('') : '<div class="empty">Histórico vazio.</div>';
+}
+
+renderTasks();
+</script>
